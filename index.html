@@ -8,6 +8,7 @@
         body { font-family: system-ui, sans-serif; max-width: 560px; margin: 40px auto; }
     .row { display: flex; gap: 8px; align-items: center; margin: 12px 0; }
     button { padding: 8px 14px; font-size: 15px; cursor: pointer; }
+    input { padding: 8px; font-size: 15px; border: 1px solid #ccc; border-radius: 4px; }
     textarea { flex: 1; padding: 8px; font-size: 15px; resize: vertical; }
     #notes li { margin: 6px 0; }
     .hide { display: none; }
@@ -16,6 +17,13 @@
 <body>
     <div id="auth-view">
     <button id="sign-in-github">Sign in with GitHub</button>
+    <hr style="width:100%;border:1px solid #ddd;margin:16px 0">
+    <div class="row"><input id="email" type="email" placeholder="Email" style="flex:1"></div>
+    <div class="row"><input id="password" type="password" placeholder="Password" style="flex:1"></div>
+    <div class="row">
+        <button id="sign-in-email">Sign in</button>
+        <button id="sign-up-email">Sign up</button>
+    </div>
     <p id="status"></p></div>
     <div id="main-page" class="hide">
         <button id="sign-out">Sign out</button>
@@ -49,6 +57,36 @@
             }
         });
 
+        // Sign in with email/password
+        document.getElementById("sign-in-email").addEventListener("click", async () => {
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+            if (!email || !password) {
+                status.textContent = "Email and password are required";
+                return;
+            }
+            const { error } = await supabase.auth.signInWithPassword({ email, password });
+            if (error) {
+                status.textContent = "Error: " + error.message;
+            }
+        });
+
+        // Sign up with email/password
+        document.getElementById("sign-up-email").addEventListener("click", async () => {
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+            if (!email || !password) {
+                status.textContent = "Email and password are required";
+                return;
+            }
+            const { error } = await supabase.auth.signUp({ email, password });
+            if (error) {
+                status.textContent = "Error: " + error.message;
+            } else {
+                status.textContent = "Check your email for confirmation!";
+            }
+        });
+
         // Sign out
         document.getElementById("sign-out").addEventListener("click", async () => {
             await supabase.auth.signOut();
@@ -74,6 +112,18 @@
                 mainPage.classList.add("hide");
             }
         });
+
+        document.getElementById('sign-in-google').addEventListener('click', async () => {
+            const { error } = await supabase.auth.signInWithOAuth({
+                provider: "google",
+                options: {
+                    redirectTo: 'https://mokhin-nikita.github.io/GasJetTukanWeb/'
+                }
+            });
+            if (error) {
+                status.textContent = "Error: " + error.message;
+            }
+        })
     </script>
 </body>
 </html>
